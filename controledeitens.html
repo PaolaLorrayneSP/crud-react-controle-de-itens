@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Controle de Itens - CRUD React</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function App() {
+      const [itens, setItens] = useState([]);
+      const [novoItem, setNovoItem] = useState("");
+      const [indiceEdicao, setIndiceEdicao] = useState(null);
+
+      function adicionarItem() {
+        if (novoItem === "") return;
+
+        setItens([...itens, novoItem]);
+        setNovoItem("");
+      }
+
+      function atualizarItem(index) {
+        setNovoItem(itens[index]);
+        setIndiceEdicao(index);
+      }
+
+      function salvarItem() {
+        const novaLista = itens.map((item, index) =>
+          index === indiceEdicao ? novoItem : item
+        );
+
+        setItens(novaLista);
+        setNovoItem("");
+        setIndiceEdicao(null);
+      }
+
+      function removerItem(index) {
+        const novaLista = itens.filter((_, i) => i !== index);
+        setItens(novaLista);
+      }
+
+      return (
+        <>
+          <h2>Controle de Itens</h2>
+
+          <input
+            value={novoItem}
+            onChange={(e) => setNovoItem(e.target.value)}
+          />
+
+          {indiceEdicao === null ? (
+            <button onClick={adicionarItem}>
+              Adicionar
+            </button>
+          ) : (
+            <button onClick={salvarItem}>
+              Salvar
+            </button>
+          )}
+
+          <ul>
+            {itens.map((item, index) => (
+              <li key={index}>
+                {item}
+                <button onClick={() => atualizarItem(index)}>
+                  Atualizar
+                </button>
+                <button onClick={() => removerItem(index)}>
+                  Remover
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
